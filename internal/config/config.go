@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 
 	"gopkg.in/yaml.v3"
@@ -30,8 +31,17 @@ func Default() *Config {
 	}
 }
 
-func Load(path string) (*Config, error) {
+// DefaultFile is the config file looked up in the vault root.
+const DefaultFile = ".obsidian-checker.yaml"
+
+// Load reads the config file at path or, if path is empty, DefaultFile in the
+// vault root.
+func Load(path, vaultPath string) (*Config, error) {
 	cfg := Default()
+
+	if path == "" {
+		path = filepath.Join(vaultPath, DefaultFile)
+	}
 
 	data, err := os.ReadFile(path)
 	if err != nil {

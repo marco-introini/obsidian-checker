@@ -50,7 +50,7 @@ every wiki-link ([[...]]) points to an existing note or file.`,
 }
 
 func init() {
-	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "Config file (default: .obsidian-checker.yaml)")
+	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "Config file (default: .obsidian-checker.yaml in the vault root)")
 	rootCmd.PersistentFlags().StringVarP(&outputFormat, "format", "f", "table", "Output format: table, json, csv")
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Minimal output")
 	rootCmd.PersistentFlags().BoolVar(&checkHeadings, "check-headings", false, "Validate referenced headings")
@@ -70,7 +70,7 @@ func runCheckLinks(cmd *cobra.Command, args []string) error {
 		vaultPath = "."
 	}
 
-	cfg, err := config.Load(cfgFile)
+	cfg, err := config.Load(cfgFile, vaultPath)
 	if err != nil {
 		return fmt.Errorf("error loading configuration: %w", err)
 	}
