@@ -37,3 +37,12 @@ func TestResolveAssetByName(t *testing.T) {
 		t.Error("Foto.png should not resolve in case-sensitive mode")
 	}
 }
+
+func TestResolveNoteByNameWithExtension(t *testing.T) {
+	v := New("/vault")
+	v.AddNote("sub/Nota.md")
+	v.AddNote("sub/Board.canvas")
+
+	assertNote(t, v, "nota.md", "", true, "sub/Nota.md")
+	assertNote(t, v, "Board.canvas", "", true, "sub/Board.canvas")
+}

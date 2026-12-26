@@ -49,6 +49,7 @@ func (v *Vault) AddNote(relPath string) {
 
 	v.Notes[relPath] = note
 	v.noteIndex[strings.ToLower(relPath)] = note
+	v.noteIndex[strings.ToLower(name)] = note
 	v.noteIndex[strings.ToLower(baseName)] = note
 
 	ext := strings.ToLower(filepath.Ext(name))
