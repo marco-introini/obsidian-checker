@@ -84,3 +84,9 @@ func TestNestedHeadings(t *testing.T) {
 	})
 	assertLinks(t, issues, "[[b#One#Nope]]", "[[b#Two#One]]")
 }
+
+func TestSameNoteHeading(t *testing.T) {
+	files := map[string]string{"a.md": "# Top\n[[#Top]]\n[[#Nope]]\n[[#^block]]\n[[]] [[ ]]"}
+	assertLinks(t, check(t, true, files), "[[#Nope]]")
+	assertLinks(t, check(t, false, files))
+}

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var wikiLinkRe = regexp.MustCompile(`!?\[\[([^\]|#^]+)(?:#([^\]|^]+))?(?:#?\^([^\]|]+))?(?:\|([^\]]+))?\]\]`)
+var wikiLinkRe = regexp.MustCompile(`!?\[\[([^\]|#^]*)(?:#([^\]|^]+))?(?:#?\^([^\]|]+))?(?:\|([^\]]+))?\]\]`)
 
 var backtickRe = regexp.MustCompile("`+")
 
@@ -58,6 +58,10 @@ func ParseLine(line string, lineNum int) []WikiLink {
 			for g := 1; g <= 3; g++ {
 				m[g] = strings.TrimSuffix(m[g], `\`)
 			}
+		}
+		// The target is empty in links to the same note: [[#Heading]].
+		if strings.TrimSpace(m[1]+m[2]+m[3]) == "" {
+			continue
 		}
 		links = append(links, WikiLink{
 			Raw:      m[0],

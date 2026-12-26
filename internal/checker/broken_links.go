@@ -50,7 +50,10 @@ func (c *BrokenLinksChecker) Check(v *vault.Vault) ([]Issue, Summary, error) {
 		totalLinks += len(links)
 
 		for _, link := range links {
-			resolved := res.Resolve(link, note.RelPath)
+			resolved := resolver.ResolvedLink{TargetNote: note, Resolved: true}
+			if link.Target != "" {
+				resolved = res.Resolve(link, note.RelPath)
+			}
 
 			if !resolved.Resolved {
 				issue := Issue{
