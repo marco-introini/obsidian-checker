@@ -58,3 +58,19 @@ func TestScanRoot(t *testing.T) {
 		t.Errorf("symlinked vault: expected 1 note, got %d", len(v.Notes))
 	}
 }
+
+func TestScanExcludeNestedDir(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, "a/old/X.md", "b/old/Y.md", "a/Z.md")
+
+	v, err := Scan(dir, []string{"a/old/"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Notes["a/old/X.md"] != nil {
+		t.Error("a/old should be excluded")
+	}
+	if v.Notes["b/old/Y.md"] == nil || v.Notes["a/Z.md"] == nil {
+		t.Error("only a/old should be excluded")
+	}
+}

@@ -72,7 +72,7 @@ func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, 
 
 	excludeSet := make(map[string]bool)
 	for _, d := range excludeDirs {
-		excludeSet[filepath.Clean(d)] = true
+		excludeSet[filepath.ToSlash(filepath.Clean(d))] = true
 	}
 
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -99,8 +99,8 @@ func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, 
 			}
 		}
 
-		for _, part := range parts {
-			if excludeSet[part] {
+		for i, part := range parts {
+			if excludeSet[part] || excludeSet[strings.Join(parts[:i+1], "/")] {
 				if d.IsDir() {
 					return filepath.SkipDir
 				}
