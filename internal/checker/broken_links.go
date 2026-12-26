@@ -101,7 +101,9 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 	}
 
 	lines := strings.Split(string(content), "\n")
-	normalized := normalizeHeading(heading)
+
+	// [[Note#Parent#Child]]: every heading must be found, in order.
+	path := strings.Split(heading, "#")
 
 	var fence parser.FenceTracker
 	for _, line := range lines {
@@ -109,7 +111,10 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 			continue
 		}
 		if m := headingRe.FindStringSubmatch(line); m != nil {
-			if normalizeHeading(m[1]) == normalized {
+			if normalizeHeading(m[1]) == normalizeHeading(path[0]) {
+				path = path[1:]
+			}
+			if len(path) == 0 {
 				return true
 			}
 		}

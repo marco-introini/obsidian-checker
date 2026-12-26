@@ -76,3 +76,11 @@ func TestHeadingSpecialCharacters(t *testing.T) {
 	})
 	assertLinks(t, issues, "[[b#Intro due]]")
 }
+
+func TestNestedHeadings(t *testing.T) {
+	issues := check(t, true, map[string]string{
+		"a.md": "[[b#One#Two]]\n[[b#One#Nope]]\n[[b#Two#One]]",
+		"b.md": "# One\n## Two\n",
+	})
+	assertLinks(t, issues, "[[b#One#Nope]]", "[[b#Two#One]]")
+}
