@@ -34,3 +34,27 @@ func TestScanObsidianFormats(t *testing.T) {
 		}
 	}
 }
+
+func TestScanRoot(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, "vault/Home.md")
+
+	if _, err := Scan(filepath.Join(dir, "vault", "Home.md"), nil, nil); err == nil {
+		t.Error("expected an error when the vault is a file")
+	}
+	if _, err := Scan(filepath.Join(dir, "missing"), nil, nil); err == nil {
+		t.Error("expected an error when the vault does not exist")
+	}
+
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(filepath.Join(dir, "vault"), link); err != nil {
+		t.Skip(err)
+	}
+	v, err := Scan(link, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Notes) != 1 {
+		t.Errorf("symlinked vault: expected 1 note, got %d", len(v.Notes))
+	}
+}

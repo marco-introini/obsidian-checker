@@ -1,6 +1,7 @@
 package vault
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -54,6 +55,19 @@ var assetExtensions = map[string]bool{
 }
 
 func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, error) {
+	// WalkDir does not follow a symbolic link passed as root.
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Stat(root)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a directory", root)
+	}
+
 	v := New(root)
 
 	excludeSet := make(map[string]bool)
@@ -61,7 +75,7 @@ func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, 
 		excludeSet[filepath.Clean(d)] = true
 	}
 
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
