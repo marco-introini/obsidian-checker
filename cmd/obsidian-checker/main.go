@@ -78,7 +78,9 @@ func runCheckLinks(cmd *cobra.Command, args []string) error {
 	cfg.VaultPath = vaultPath
 	cfg.Format = outputFormat
 	cfg.Quiet = quiet
-	cfg.CheckHeadings = checkHeadings
+	if cmd.Flags().Changed("check-headings") {
+		cfg.CheckHeadings = checkHeadings
+	}
 
 	if caseSensitive {
 		t := true
