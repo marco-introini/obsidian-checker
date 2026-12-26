@@ -33,7 +33,5 @@ func (f *CSVFormatter) Format(issues []checker.Issue, summary checker.Summary) (
 		return "", err
 	}
 
-	sb.WriteString(fmt.Sprintf("\n# Summary: %d files, %d links, %d broken\n", summary.TotalFiles, summary.TotalLinks, summary.IssueCount))
-
 	return sb.String(), nil
 }
