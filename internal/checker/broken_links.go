@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -50,8 +49,6 @@ func (c *BrokenLinksChecker) Check(v *vault.Vault) ([]Issue, Summary, error) {
 			resolved := res.Resolve(link, note.RelPath)
 
 			if !resolved.Resolved {
-				isImage := isImageLink(link.Target)
-
 				issue := Issue{
 					File:    note.RelPath,
 					Line:    link.Line,
@@ -59,7 +56,7 @@ func (c *BrokenLinksChecker) Check(v *vault.Vault) ([]Issue, Summary, error) {
 					Target:  link.Target,
 				}
 
-				if isImage {
+				if vault.IsAssetPath(link.Target) {
 					issue.Code = CodeFileNotFound
 					issue.Message = fmt.Sprintf("File '%s' not found", link.Target)
 				} else {
@@ -111,15 +108,6 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 				return true
 			}
 		}
-	}
-	return false
-}
-
-func isImageLink(target string) bool {
-	ext := strings.ToLower(filepath.Ext(target))
-	switch ext {
-	case ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp":
-		return true
 	}
 	return false
 }

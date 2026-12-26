@@ -50,3 +50,13 @@ func TestIssuesAreSortedByFile(t *testing.T) {
 	})
 	assertLinks(t, issues, "[[1]]", "[[2]]", "[[3]]", "[[4]]", "[[5]]")
 }
+
+func TestMissingAttachmentCode(t *testing.T) {
+	issues := check(t, false, map[string]string{"a.md": "[[lost.pdf]]\n[[lost.PNG]]\n[[v1.2]]"})
+	want := []IssueCode{CodeFileNotFound, CodeFileNotFound, CodeNoteNotFound}
+	for i, issue := range issues {
+		if issue.Code != want[i] {
+			t.Errorf("%s: want %s, got %s", issue.RawLink, want[i], issue.Code)
+		}
+	}
+}

@@ -54,6 +54,11 @@ var assetExtensions = map[string]bool{
 	".base": true,
 }
 
+// IsAssetPath reports whether path has the extension of a known attachment.
+func IsAssetPath(path string) bool {
+	return assetExtensions[strings.ToLower(filepath.Ext(path))]
+}
+
 func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, error) {
 	if err := validatePatterns(excludePatterns); err != nil {
 		return nil, err
