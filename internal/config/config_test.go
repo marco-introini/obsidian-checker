@@ -25,3 +25,10 @@ func TestLoad(t *testing.T) {
 		t.Error("config file in the vault root not loaded")
 	}
 }
+
+func TestLoadExplicitMissingFile(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Load(filepath.Join(dir, "missing.yaml"), dir); err == nil {
+		t.Error("expected an error for a missing explicit config file")
+	}
+}

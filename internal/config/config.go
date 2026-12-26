@@ -39,13 +39,14 @@ const DefaultFile = ".obsidian-checker.yaml"
 func Load(path, vaultPath string) (*Config, error) {
 	cfg := Default()
 
-	if path == "" {
+	explicit := path != ""
+	if !explicit {
 		path = filepath.Join(vaultPath, DefaultFile)
 	}
 
 	data, err := os.ReadFile(path)
 	if err != nil {
-		if os.IsNotExist(err) {
+		if os.IsNotExist(err) && !explicit {
 			return cfg, nil
 		}
 		return nil, err
