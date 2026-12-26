@@ -55,6 +55,10 @@ var assetExtensions = map[string]bool{
 }
 
 func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, error) {
+	if err := validatePatterns(excludePatterns); err != nil {
+		return nil, err
+	}
+
 	// WalkDir does not follow a symbolic link passed as root.
 	root, err := filepath.EvalSymlinks(root)
 	if err != nil {
@@ -106,6 +110,13 @@ func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, 
 				}
 				return nil
 			}
+		}
+
+		if matchesAny(excludePatterns, filepath.ToSlash(relPath)) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 
 		if d.IsDir() {
