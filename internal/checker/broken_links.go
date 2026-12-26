@@ -2,8 +2,10 @@ package checker
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/marco-introini/obsidian-checker/internal/parser"
@@ -33,7 +35,8 @@ func (c *BrokenLinksChecker) Check(v *vault.Vault) ([]Issue, Summary, error) {
 	totalLinks := 0
 	fileCount := 0
 
-	for _, note := range v.Notes {
+	for _, relPath := range slices.Sorted(maps.Keys(v.Notes)) {
+		note := v.Notes[relPath]
 		fileCount++
 		content, err := os.ReadFile(note.Path)
 		if err != nil {

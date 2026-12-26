@@ -1,0 +1,52 @@
+package checker
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/marco-introini/obsidian-checker/internal/vault"
+)
+
+// check builds a vault from files (path -> content) and returns its issues.
+func check(t *testing.T, headings bool, files map[string]string) []Issue {
+	t.Helper()
+	dir := t.TempDir()
+	for p, content := range files {
+		full := filepath.Join(dir, p)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v, err := vault.Scan(dir, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	issues, _, err := NewBrokenLinksChecker(true, headings).Check(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return issues
+}
+
+func assertLinks(t *testing.T, issues []Issue, want ...string) {
+	t.Helper()
+	got := make([]string, 0, len(issues))
+	for _, i := range issues {
+		got = append(got, i.RawLink)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("want issues for %q, got %q", want, got)
+	}
+}
+
+func TestIssuesAreSortedByFile(t *testing.T) {
+	issues := check(t, false, map[string]string{
+		"e.md": "[[5]]", "c.md": "[[3]]", "a.md": "[[1]]", "d.md": "[[4]]", "b.md": "[[2]]",
+	})
+	assertLinks(t, issues, "[[1]]", "[[2]]", "[[3]]", "[[4]]", "[[5]]")
+}
