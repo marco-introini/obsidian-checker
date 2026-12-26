@@ -96,17 +96,8 @@ func (v *Vault) resolveNoteCS(target string, sourceDir string) *Note {
 		return note
 	}
 
-	if strings.Contains(target, "/") || strings.Contains(target, string(filepath.Separator)) {
-		relPath := filepath.Join(sourceDir, target)
-		for path, note := range v.Notes {
-			if strings.EqualFold(path, relPath) || strings.EqualFold(path, relPath+".md") {
-				return note
-			}
-		}
-	}
-
 	for path, note := range v.Notes {
-		if strings.EqualFold(filepath.Base(path), target) || strings.EqualFold(filepath.Base(path), target+".md") {
+		if name := filepath.Base(path); name == target || name == target+".md" {
 			return note
 		}
 	}
