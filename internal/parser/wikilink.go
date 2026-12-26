@@ -22,9 +22,10 @@ func ParseContent(content string) []WikiLink {
 	lines := strings.Split(content, "\n")
 	var links []WikiLink
 	seen := make(map[string]bool)
+	var fence FenceTracker
 
 	for lineNum, line := range lines {
-		if isInCodeBlock(line) {
+		if fence.InCode(line) {
 			continue
 		}
 		lineLinks := ParseLine(line, lineNum+1)
@@ -57,8 +58,4 @@ func ParseLine(line string, lineNum int) []WikiLink {
 	}
 
 	return links
-}
-
-func isInCodeBlock(line string) bool {
-	return strings.HasPrefix(strings.TrimSpace(line), "```")
 }

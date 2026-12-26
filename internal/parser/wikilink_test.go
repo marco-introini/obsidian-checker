@@ -1,6 +1,9 @@
 package parser
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestParseLine(t *testing.T) {
 	tests := []struct {
@@ -133,4 +136,24 @@ func TestParseContent(t *testing.T) {
 	if links[1].Line != 4 {
 		t.Errorf("expected second link on line 4, got %d", links[1].Line)
 	}
+}
+
+func assertTargets(t *testing.T, content string, want ...string) {
+	t.Helper()
+	links := ParseContent(content)
+	got := make([]string, 0, len(links))
+	for _, l := range links {
+		got = append(got, l.Target)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("content %q: want targets %q, got %q", content, want, got)
+	}
+}
+
+func TestParseContentSkipsFencedCode(t *testing.T) {
+	assertTargets(t, "[[A]]\n```bash\n[[X]]\n```\n[[B]]\n", "A", "B")
+	assertTargets(t, "~~~\n[[X]]\n```\n[[Y]]\n~~~\n[[B]]\n", "B")
+	assertTargets(t, "````\n```\n[[X]]\n````\n[[B]]\n", "B")
+	assertTargets(t, "> ```\n> [[X]]\n\n[[B]]\n", "B")
+	assertTargets(t, "```inline```\n[[B]]\n", "B")
 }
