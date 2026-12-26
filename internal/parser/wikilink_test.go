@@ -157,3 +157,10 @@ func TestParseContentSkipsFencedCode(t *testing.T) {
 	assertTargets(t, "> ```\n> [[X]]\n\n[[B]]\n", "B")
 	assertTargets(t, "```inline```\n[[B]]\n", "B")
 }
+
+func TestParseContentSkipsInlineCode(t *testing.T) {
+	assertTargets(t, "Use `[[X]]` then [[A]]", "A")
+	assertTargets(t, "``a ` [[X]]`` [[A]]", "A")
+	assertTargets(t, "unclosed ` [[A]]", "A")
+	assertTargets(t, "[[A|`code`]]", "A")
+}

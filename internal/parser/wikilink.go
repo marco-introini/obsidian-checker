@@ -8,6 +8,8 @@ import (
 
 var wikiLinkRe = regexp.MustCompile(`!?\[\[([^\]|#^]+)(?:#([^\]|^]+))?(?:\^([^\]|]+))?(?:\|([^\]]+))?\]\]`)
 
+var backtickRe = regexp.MustCompile("`+")
+
 type WikiLink struct {
 	Raw      string
 	IsEmbed  bool
@@ -43,9 +45,14 @@ func ParseContent(content string) []WikiLink {
 
 func ParseLine(line string, lineNum int) []WikiLink {
 	matches := wikiLinkRe.FindAllStringSubmatch(line, -1)
+	positions := wikiLinkRe.FindAllStringIndex(line, -1)
+	codeSpans := inlineCodeSpans(line)
 	var links []WikiLink
 
-	for _, m := range matches {
+	for i, m := range matches {
+		if insideSpan(codeSpans, positions[i][0]) {
+			continue
+		}
 		links = append(links, WikiLink{
 			Raw:      m[0],
 			IsEmbed:  strings.HasPrefix(m[0], "!"),
@@ -58,4 +65,33 @@ func ParseLine(line string, lineNum int) []WikiLink {
 	}
 
 	return links
+}
+
+// inlineCodeSpans returns the [start, end) byte ranges of the inline code in
+// line. A span opened by n backticks is closed by the next run of exactly n.
+func inlineCodeSpans(line string) [][2]int {
+	var spans [][2]int
+	runs := backtickRe.FindAllStringIndex(line, -1)
+
+	for i := 0; i < len(runs); i++ {
+		length := runs[i][1] - runs[i][0]
+		for j := i + 1; j < len(runs); j++ {
+			if runs[j][1]-runs[j][0] == length {
+				spans = append(spans, [2]int{runs[i][0], runs[j][1]})
+				i = j
+				break
+			}
+		}
+	}
+
+	return spans
+}
+
+func insideSpan(spans [][2]int, pos int) bool {
+	for _, s := range spans {
+		if pos >= s[0] && pos < s[1] {
+			return true
+		}
+	}
+	return false
 }
