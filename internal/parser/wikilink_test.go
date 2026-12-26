@@ -61,6 +61,15 @@ func TestParseLine(t *testing.T) {
 			},
 		},
 		{
+			name:    "escaped pipes in table",
+			line:    `| [[Nota\|alias]] | [[Nota#Heading\|alias]] |`,
+			wantCnt: 2,
+			want: []WikiLink{
+				{Raw: `[[Nota\|alias]]`, Target: "Nota", Alias: "alias", Line: 1},
+				{Raw: `[[Nota#Heading\|alias]]`, Target: "Nota", Heading: "Heading", Alias: "alias", Line: 1},
+			},
+		},
+		{
 			name:    "embed link",
 			line:    "![[Immagine.png]]",
 			wantCnt: 1,

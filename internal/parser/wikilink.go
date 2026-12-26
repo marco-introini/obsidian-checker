@@ -53,6 +53,12 @@ func ParseLine(line string, lineNum int) []WikiLink {
 		if insideSpan(codeSpans, positions[i][0]) {
 			continue
 		}
+		// Inside tables the alias separator is escaped: [[Note\|alias]].
+		if m[4] != "" {
+			for g := 1; g <= 3; g++ {
+				m[g] = strings.TrimSuffix(m[g], `\`)
+			}
+		}
 		links = append(links, WikiLink{
 			Raw:      m[0],
 			IsEmbed:  strings.HasPrefix(m[0], "!"),
