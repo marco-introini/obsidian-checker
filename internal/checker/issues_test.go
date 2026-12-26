@@ -60,3 +60,11 @@ func TestMissingAttachmentCode(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyRealHeadingsMatch(t *testing.T) {
+	issues := check(t, true, map[string]string{
+		"a.md": "[[b#Real]]\n[[b#comment]]\n[[b#tag]]",
+		"b.md": "## Real\n#tag\n```sh\n# comment\n```\n",
+	})
+	assertLinks(t, issues, "[[b#comment]]", "[[b#tag]]")
+}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -11,6 +12,9 @@ import (
 	"github.com/marco-introini/obsidian-checker/internal/resolver"
 	"github.com/marco-introini/obsidian-checker/internal/vault"
 )
+
+// headingRe requires a space after the #s: "#text" is a tag, not a heading.
+var headingRe = regexp.MustCompile(`^\s*#{1,6}\s+(.*)$`)
 
 type BrokenLinksChecker struct {
 	CaseInsensitive bool
@@ -99,12 +103,13 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 	lines := strings.Split(string(content), "\n")
 	normalized := strings.ToLower(strings.TrimSpace(heading))
 
+	var fence parser.FenceTracker
 	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "#") {
-			hText := strings.TrimLeft(trimmed, "#")
-			hText = strings.TrimSpace(hText)
-			if strings.ToLower(hText) == normalized {
+		if fence.InCode(line) {
+			continue
+		}
+		if m := headingRe.FindStringSubmatch(line); m != nil {
+			if strings.ToLower(strings.TrimSpace(m[1])) == normalized {
 				return true
 			}
 		}
