@@ -22,3 +22,12 @@ func TestCSVIsParsable(t *testing.T) {
 		t.Errorf("expected header and 1 row, got %d rows", len(rows))
 	}
 }
+
+func TestTruncateKeepsWholeCharacters(t *testing.T) {
+	if got := truncate("àèìòù", 5); got != "àèìòù" {
+		t.Errorf("got %q", got)
+	}
+	if got := truncate("àèìòùàè", 5); got != "àè..." {
+		t.Errorf("got %q", got)
+	}
+}
