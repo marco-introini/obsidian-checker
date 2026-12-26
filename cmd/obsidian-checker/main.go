@@ -120,8 +120,10 @@ func runCheckLinks(cmd *cobra.Command, args []string) error {
 		formatter = &output.JSONFormatter{VaultPath: cfg.VaultPath}
 	case "csv":
 		formatter = &output.CSVFormatter{}
-	default:
+	case "table":
 		formatter = &output.TableFormatter{}
+	default:
+		return fmt.Errorf("unknown output format %q (use table, json or csv)", cfg.Format)
 	}
 
 	out, err := formatter.Format(issues, summary)
