@@ -53,6 +53,14 @@ func TestParseLine(t *testing.T) {
 			},
 		},
 		{
+			name:    "link with obsidian block ref",
+			line:    "[[Nota#^block123|alias]]",
+			wantCnt: 1,
+			want: []WikiLink{
+				{Raw: "[[Nota#^block123|alias]]", Target: "Nota", BlockRef: "block123", Alias: "alias", Line: 1},
+			},
+		},
+		{
 			name:    "embed link",
 			line:    "![[Immagine.png]]",
 			wantCnt: 1,

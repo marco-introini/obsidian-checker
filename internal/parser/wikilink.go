@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var wikiLinkRe = regexp.MustCompile(`!?\[\[([^\]|#^]+)(?:#([^\]|^]+))?(?:\^([^\]|]+))?(?:\|([^\]]+))?\]\]`)
+var wikiLinkRe = regexp.MustCompile(`!?\[\[([^\]|#^]+)(?:#([^\]|^]+))?(?:#?\^([^\]|]+))?(?:\|([^\]]+))?\]\]`)
 
 var backtickRe = regexp.MustCompile("`+")
 
