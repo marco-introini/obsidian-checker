@@ -12,6 +12,10 @@ type Note struct {
 	BaseName string
 }
 
+func (n *Note) isMarkdown() bool {
+	return strings.EqualFold(filepath.Ext(n.Name), ".md")
+}
+
 type Asset struct {
 	Path    string
 	RelPath string
@@ -22,7 +26,8 @@ type Vault struct {
 	Root       string
 	Notes      map[string]*Note
 	Assets     map[string]*Asset
-	noteIndex  map[string]*Note
+	noteIndex  map[string]*Note // lowercase relative path -> note
+	nameIndex  map[string]*Note // lowercase file name -> preferred note
 	assetIndex map[string]*Asset
 }
 
@@ -32,6 +37,7 @@ func New(root string) *Vault {
 		Notes:      make(map[string]*Note),
 		Assets:     make(map[string]*Asset),
 		noteIndex:  make(map[string]*Note),
+		nameIndex:  make(map[string]*Note),
 		assetIndex: make(map[string]*Asset),
 	}
 }
@@ -49,13 +55,32 @@ func (v *Vault) AddNote(relPath string) {
 
 	v.Notes[relPath] = note
 	v.noteIndex[strings.ToLower(relPath)] = note
-	v.noteIndex[strings.ToLower(name)] = note
-	v.noteIndex[strings.ToLower(baseName)] = note
 
-	ext := strings.ToLower(filepath.Ext(name))
-	if ext != ".md" {
-		v.noteIndex[strings.ToLower(baseName+".md")] = note
+	for _, key := range []string{name, baseName, baseName + ".md"} {
+		key = strings.ToLower(key)
+		if preferNote(note, v.nameIndex[key], key) {
+			v.nameIndex[key] = note
+		}
 	}
+}
+
+// preferNote reports whether candidate is a better match than current for a
+// link that contains only the note name. Among notes with the same name, the
+// order is: exact file name, markdown file, fewest folders, alphabetical path.
+func preferNote(candidate, current *Note, name string) bool {
+	if current == nil {
+		return true
+	}
+	if a, b := strings.EqualFold(candidate.Name, name), strings.EqualFold(current.Name, name); a != b {
+		return a
+	}
+	if a, b := candidate.isMarkdown(), current.isMarkdown(); a != b {
+		return a
+	}
+	if a, b := strings.Count(candidate.RelPath, "/"), strings.Count(current.RelPath, "/"); a != b {
+		return a < b
+	}
+	return candidate.RelPath < current.RelPath
 }
 
 func (v *Vault) AddAsset(relPath string) {
@@ -97,13 +122,14 @@ func (v *Vault) resolveNoteCS(target string, sourceDir string) *Note {
 		return note
 	}
 
-	for path, note := range v.Notes {
-		if name := filepath.Base(path); name == target || name == target+".md" {
-			return note
+	var best *Note
+	for _, note := range v.Notes {
+		if (note.Name == target || note.Name == target+".md") && preferNote(note, best, target) {
+			best = note
 		}
 	}
 
-	return nil
+	return best
 }
 
 func (v *Vault) resolveNoteCI(target string, sourceDir string) *Note {
@@ -124,7 +150,7 @@ func (v *Vault) resolveNoteCI(target string, sourceDir string) *Note {
 		return note
 	}
 
-	return nil
+	return v.nameIndex[strings.ToLower(target)]
 }
 
 func (v *Vault) ResolveAsset(target string, sourceDir string, caseInsensitive bool) *Asset {

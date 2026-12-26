@@ -46,3 +46,18 @@ func TestResolveNoteByNameWithExtension(t *testing.T) {
 	assertNote(t, v, "nota.md", "", true, "sub/Nota.md")
 	assertNote(t, v, "Board.canvas", "", true, "sub/Board.canvas")
 }
+
+func TestResolveNoteDuplicateNames(t *testing.T) {
+	v := New("/vault")
+	for _, p := range []string{"Home.md", "a/b/Dup.md", "c/Dup.canvas", "x/Dup.md", "y/Dup.md", "z/Home.md"} {
+		v.AddNote(p)
+	}
+
+	for _, ci := range []bool{true, false} {
+		assertNote(t, v, "Home", "", ci, "Home.md")
+		assertNote(t, v, "Home.md", "z", ci, "Home.md")
+		assertNote(t, v, "z/Home", "", ci, "z/Home.md")
+		assertNote(t, v, "Dup", "", ci, "x/Dup.md")
+		assertNote(t, v, "Dup.canvas", "", ci, "c/Dup.canvas")
+	}
+}
