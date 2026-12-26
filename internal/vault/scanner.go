@@ -45,6 +45,12 @@ var assetExtensions = map[string]bool{
 	".zip":  true,
 	".mov":  true,
 	".avi":  true,
+	".avif": true,
+	".m4a":  true,
+	".3gp":  true,
+	".mkv":  true,
+	".ogv":  true,
+	".base": true,
 }
 
 func Scan(root string, excludeDirs []string, excludePatterns []string) (*Vault, error) {

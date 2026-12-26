@@ -1,0 +1,36 @@
+package vault
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func writeFiles(t *testing.T, root string, paths ...string) {
+	t.Helper()
+	for _, p := range paths {
+		full := filepath.Join(root, p)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("x"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestScanObsidianFormats(t *testing.T) {
+	dir := t.TempDir()
+	files := []string{"a.avif", "a.m4a", "a.3gp", "a.mkv", "a.ogv", "a.base"}
+	writeFiles(t, dir, files...)
+
+	v, err := Scan(dir, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if v.Assets[f] == nil {
+			t.Errorf("%s not recognized as attachment", f)
+		}
+	}
+}
