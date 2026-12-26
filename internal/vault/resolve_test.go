@@ -23,3 +23,17 @@ func TestResolveNoteCaseSensitive(t *testing.T) {
 	assertNote(t, v, "sub/nota", "", false, "")
 	assertNote(t, v, "./nota", "sub", false, "")
 }
+
+func TestResolveAssetByName(t *testing.T) {
+	v := New("/vault")
+	v.AddAsset("img/foto.png")
+
+	for _, ci := range []bool{true, false} {
+		if v.ResolveAsset("foto.png", "", ci) == nil {
+			t.Errorf("ci=%v: foto.png should resolve to img/foto.png", ci)
+		}
+	}
+	if v.ResolveAsset("Foto.png", "", false) != nil {
+		t.Error("Foto.png should not resolve in case-sensitive mode")
+	}
+}

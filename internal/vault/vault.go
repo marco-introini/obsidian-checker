@@ -151,6 +151,11 @@ func (v *Vault) ResolveAsset(target string, sourceDir string, caseInsensitive bo
 	if asset, ok := v.Assets[target]; ok {
 		return asset
 	}
+	for _, asset := range v.Assets {
+		if asset.Name == target {
+			return asset
+		}
+	}
 	return nil
 }
 
