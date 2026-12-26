@@ -13,10 +13,10 @@ type Config struct {
 	CheckHeadings   bool     `yaml:"check_headings"`
 	CaseSensitive   *bool    `yaml:"case_sensitive"`
 
-	Format          string
-	VaultPath       string
-	Quiet           bool
-	ExcludeExtra    []string
+	Format       string
+	VaultPath    string
+	Quiet        bool
+	ExcludeExtra []string
 }
 
 var defaultExcludeDirs = []string{".obsidian", ".trash", ".git"}

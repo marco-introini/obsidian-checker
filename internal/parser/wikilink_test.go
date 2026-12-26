@@ -4,10 +4,10 @@ import "testing"
 
 func TestParseLine(t *testing.T) {
 	tests := []struct {
-		name     string
-		line     string
-		wantCnt  int
-		want     []WikiLink
+		name    string
+		line    string
+		wantCnt int
+		want    []WikiLink
 	}{
 		{
 			name:    "simple link",
