@@ -68,3 +68,11 @@ func TestOnlyRealHeadingsMatch(t *testing.T) {
 	})
 	assertLinks(t, issues, "[[b#comment]]", "[[b#tag]]")
 }
+
+func TestHeadingSpecialCharacters(t *testing.T) {
+	issues := check(t, true, map[string]string{
+		"a.md": "[[b#Intro uno]]\n[[b#Intro: uno]]\n[[b#C D]]\n[[b#Intro due]]",
+		"b.md": "## Intro: uno\n## C | D\n",
+	})
+	assertLinks(t, issues, "[[b#Intro due]]")
+}

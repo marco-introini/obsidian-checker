@@ -101,7 +101,7 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 	}
 
 	lines := strings.Split(string(content), "\n")
-	normalized := strings.ToLower(strings.TrimSpace(heading))
+	normalized := normalizeHeading(heading)
 
 	var fence parser.FenceTracker
 	for _, line := range lines {
@@ -109,10 +109,18 @@ func (c *BrokenLinksChecker) headingExists(note *vault.Note, heading string) boo
 			continue
 		}
 		if m := headingRe.FindStringSubmatch(line); m != nil {
-			if strings.ToLower(strings.TrimSpace(m[1])) == normalized {
+			if normalizeHeading(m[1]) == normalized {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// headingReplacer drops the characters that Obsidian replaces with a space when
+// it writes a link to a heading: "## A: B" is linked as [[Note#A B]].
+var headingReplacer = strings.NewReplacer("#", " ", "|", " ", "^", " ", ":", " ", "%%", " ", "[[", " ", "]]", " ", `\`, " ")
+
+func normalizeHeading(s string) string {
+	return strings.ToLower(strings.Join(strings.Fields(headingReplacer.Replace(s)), " "))
 }
